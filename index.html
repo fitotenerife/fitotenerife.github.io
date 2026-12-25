@@ -1105,7 +1105,7 @@ const NOW=nowCanary();
    ============================================================ */
 const SHEET_ID = "123ph3s7gCMJ-gLm0IGC0KrkViIiVc2iTuV8ID9d3mrY";
 /* Dirección del script de Google (Apps Script) que recibe el formulario y el chat. Vacía = modo básico. */
-const API_URL = "https://script.google.com/macros/s/AKfycbwuR2tiiUYEZtMgrAzVzwUlW8FDUiEC0ecGjmRVy9lzT_3SdFJ9n2CSAizf9nZnCMzGow/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzwXtwcdyaGknBmNexljVcrMO6dfyMxZBNuR2YSrcNz1JTJZ2L5gnT_ArjnyDDcTnV0Ug/exec";
 // formulario: script de la cuenta de la FITOT (los correos salen desde la FITOT). Si está vacío, usa API_URL.
 const FORM_URL = "https://script.google.com/macros/s/AKfycbzAfuj45p29HIJlbi2tavB8m_ljQmnDzat8tKyXpAETGttCZ-JMyXlPlKfUig3HTYSW/exec" || API_URL;
 const MOTIVOS=[
@@ -2149,7 +2149,14 @@ function sugArrows(){const c=$("#chatSug"),row=c.classList.contains("row");const
   $("#sugL").onclick=()=>c.scrollBy({left:-200});$("#sugR").onclick=()=>c.scrollBy({left:200});
 })();
 const SUGS=["¿Está abierto ahora?","¿Cómo saco la licencia de armas?","Quiero empezar a tirar","¿Cómo reservo cita?","Próximas competiciones","¿Qué es Ridon?"];
+function fixSiteLinks(t){
+  const go=(k,a)=>{k=(k||nrm(a||"").trim().replace(/\s+/g,"-")).toLowerCase();return ROUTES.some(r=>r[0]===k)?k:"inicio";};
+  t=t.replace(/\[([^\]]+)\]\(https?:\/\/(?:www\.)?(?:fitot\.es|fitotenerife\.github\.io)\/?#?([a-z0-9-]*)[^)\s]*\)/gi,(m,a,p)=>`[${a}](#${go(p,a)})`);
+  t=t.replace(/(^|[\s(])https?:\/\/(?:www\.)?(?:fitot\.es|fitotenerife\.github\.io)\/?#?([a-z0-9-]*)[^\s<)]*/gi,(m,pre,p)=>`${pre}[${p?go(p).replace(/-/g," "):"la web"}](#${go(p)})`);
+  return t;
+}
 function mdLite(t){
+  t=fixSiteLinks(t);
   let h=esc(t);
   h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[a-z0-9-]+)\)/gi,(m,a,u)=>`<a href="${u}"${u[0]==="#"?"":' target="_blank" rel="noopener"'}>${a}</a>`);
   h=h.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,(m,pre,u)=>`${pre}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/,"").slice(0,40)}</a>`);

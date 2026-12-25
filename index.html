@@ -2172,7 +2172,7 @@ function renderChat(){
 const nrm=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const fdate=d=>{const o=dObj(d);return `${["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][o.getUTCDay()]} ${o.getUTCDate()} de ${MES[o.getUTCMonth()].toLowerCase()}`;};
 function nextCal(re,n=3){return Object.keys(DATA.cal).sort().filter(d=>d>=NOW.iso).flatMap(d=>DATA.cal[d].filter(x=>re.test(x[0])).map(x=>[d,x[0]])).slice(0,n);}
-const MENU="Puedo ayudarte con:\n- Horarios y si está abierto ahora\n- Reservar cita en la galería\n- Licencia de armas F y próximo examen\n- Empezar a tirar (escuela de noveles y jóvenes promesas)\n- Próximas competiciones\n- Ridon, licencia federativa, dirección y contacto";
+const MENU="Puedo ayudarte con:\n- Horarios y si está abierto ahora\n- Reservar cita en la galería\n- Licencia de armas F y próximo examen\n- Empezar a tirar (escuela de noveles y jóvenes promesas)\n- Próximas competiciones\n- Tarifas y alta en la FITOT\n- Ridon, licencia federativa, dirección y contacto";
 const FAQ=[
   [/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|hi|saludos|que tal)( [a-z ]{0,14})?$/,()=>"¡Hola! "+MENU+"\n\nEscribe tu pregunta o pulsa una sugerencia."],
   [/gracias|genial|perfecto|vale|ok\b|de acuerdo/,()=>"De nada. Si necesitas algo más, aquí estoy."],
@@ -2193,7 +2193,7 @@ const FAQ=[
   [/aviso|novedad|noticia/,()=>{const a=activeAvisos();return a.length?"Avisos activos:\n"+a.map(x=>"- "+x.t).join("\n"):"No hay avisos activos ahora. Últimas noticias en [Noticias](#noticias).";}],
   [/competici|resultado|tirada|calendario|campeonato|copa|proxim|liga|evento/,()=>{const u=upcoming(4);return (u.length?"Próximas tiradas:\n"+u.map(([d,it])=>`- ${fdate(d)}: ${it.map(x=>x[0]).join("; ")}`).join("\n")+"\n\n":"")+"Todo en [Calendario](#calendario). Convocatorias y resultados en [Competiciones](#competiciones).";}],
   [/instalaci|galeri|metros|\d+ ?m\b|cancha|aire comprimido|blancos/,()=>"10 galerías de tiro: 3 galerías de 10 m (aire), 2 de 25 m (30 puestos), 1 de 50 m con blancos electrónicos (20 puestos) y 4 canchas de recorridos al aire libre. Fotos en [Instalaciones](#instalaciones)."],
-  [/precio|cuesta|cuota|tarifa|pagar|€|euro/,()=>"Los precios no están publicados en la web. Pregunta por [WhatsApp al 664 440 371](https://wa.me/34664440371) o con el [formulario de contacto](#contacto)."],
+  [/precio|cuesta|cuota|tarifa|pagar|€|euro|alta|federar|canon/,()=>"Precios del alta en la FITOT:\n- Licencia federativa anual: 55,00 € (novel: 35,00 €)\n- Cuota de campo: 150,00 € (75,00 € si el alta es de julio a diciembre)\n- Canon de entrada: 63,00 €\n\nLa documentación y los detalles están en [Tarifas](#tarifas)."],
   [/club|socio/,()=>"Para tirar con regularidad necesitas pertenecer a un club federado. Te orientamos: elige «Hacerme socio de un club» en el [formulario](#contacto)."],
   [/plato|foso|trap|escopeta/,()=>"El tiro al plato se practica en campos de club, como Fuente Ravelo. Fechas en [Calendario](#calendario)."]
 ];

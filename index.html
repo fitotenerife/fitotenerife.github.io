@@ -26,7 +26,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Oswald:wght@500;600;700&display=swap">
 
-<style>[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* ===== rendimiento en móvil: sin capas fijas animadas ni desenfoques ===== */
+@media (hover:none),(pointer:coarse),(max-width:900px){
+  .grain{display:none;animation:none}
+  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .subnav{background:rgba(7,8,11,.97)}
+  .ph .wrap>.eyebrow{background:rgba(10,12,14,.88)}
+  .status i{animation:none}
+  .panel>img{will-change:auto}
+}
+</style>
 <style>
 /* Layout: cinematic dark scroll story. Full-bleed photo bands + a 1280px reading column.
    Signature: the scope lens on the home hero and the range ruler (10 / 25 / 50 m). */
@@ -976,6 +986,7 @@ const I18N_MT = {"en":{"Copa Club Gallardina de Pistola y Carabina Aire 10 m":"G
 const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TOUCH = matchMedia("(hover:none),(pointer:coarse),(max-width:900px)").matches;
 
 /* ---------- idiomas ---------- */
 const LANGS=[["es","Español"],["en","English"],["ru","Русский"],["it","Italiano"],["de","Deutsch"]];
@@ -2168,11 +2179,11 @@ function enhance(h,quiet){
   });
   // page hero parallax
   const ph=$("[data-ph]");
-  if(ph){
+  if(ph&&!TOUCH){
     gsap.fromTo($("img",ph),{scale:1.12},{scale:1,yPercent:12,ease:"none",scrollTrigger:{trigger:ph,start:"top top",end:"bottom top",scrub:true}});
     gsap.to($(".wrap",ph),{yPercent:-18,opacity:.2,ease:"none",scrollTrigger:{trigger:ph,start:"30% top",end:"bottom top",scrub:true}});
     if(!quiet) gsap.from($(".display",ph),{yPercent:30,opacity:.2,duration:1.1,ease:"power4.out"});
-  }
+  }else if(ph&&!quiet) gsap.from($(".display",ph),{opacity:.2,duration:.8,ease:"power2.out"});
   if(h!=="inicio") return;
 
   // HERO: entrada suave del texto y el escudo, sin animación al hacer scroll
@@ -2181,7 +2192,7 @@ function enhance(h,quiet){
 
   // statement word fill
   const ws=$$("#stmt .w"); ws.forEach(w=>w.style.setProperty("--wo",.22));
-  ScrollTrigger.create({trigger:"#stmt",start:"top 80%",end:"bottom 45%",scrub:true,onUpdate:s=>{const n=Math.round(s.progress*ws.length);ws.forEach((w,i)=>w.style.setProperty("--wo",i<n?1:.22));}});
+  ScrollTrigger.create({trigger:"#stmt",start:"top 80%",end:"bottom 45%",scrub:true,onUpdate:s=>{const n=Math.round(s.progress*ws.length);if(n===ws._n)return;ws._n=n;ws.forEach((w,i)=>w.style.setProperty("--wo",i<n?1:.22));}});
   // counter
   $$("[data-count]").forEach(el=>{const n=+el.dataset.count;const o={v:0};gsap.to(o,{v:n,duration:1.6,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 90%",once:true},onUpdate:()=>el.textContent=Math.round(o.v)});});
   // ruler bullet
